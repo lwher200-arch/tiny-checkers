@@ -1,8 +1,8 @@
 # Tiny Checkers — a 4 KB engine
 
-![make.fun](https://make.fun/badge/tiny-checkers-01-run-20261201.svg)
-![rank](https://make.fun/badge/tiny-checkers-01-run-20261201/lwher200-arch/tiny-checkers/rank.svg)
-![reward](https://make.fun/badge/tiny-checkers-01-run-20261201/lwher200-arch/tiny-checkers/reward.svg)
+[![make.fun · tiny-checkers-01-run-20261201](https://make.fun/badge/tiny-checkers-01-run-20261201.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
+[![rank](https://make.fun/badge/tiny-checkers-01-run-20261201/lwher200-arch/tiny-checkers/rank.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
+[![reward](https://make.fun/badge/tiny-checkers-01-run-20261201/lwher200-arch/tiny-checkers/reward.svg)](https://make.fun/bounty/tiny-checkers-01-run-20261201?utm_source=github&utm_medium=readme&utm_campaign=tiny-checkers-01-run-20261201)
 
 A checkers engine in a single 4,079-byte `main.py` (Python 3.13,
 standard library only) for the make.fun tiny-checkers bounty. It plays
