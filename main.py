@@ -62,7 +62,7 @@ def order(ply,n,tm):
 def search(d,alpha,beta,ply):
  global nodes
  nodes+=1
- if nodes>13000:raise TO
+ if nodes>10000:raise TO
  if quiet>=40:return 0
  ent=TT.get(hv);tm=0
  if ent:
