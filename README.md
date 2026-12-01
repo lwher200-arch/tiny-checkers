@@ -4,7 +4,7 @@
 ![rank](https://make.fun/badge/tiny-checkers-01-run-20261201/lwher200-arch/tiny-checkers/rank.svg)
 ![reward](https://make.fun/badge/tiny-checkers-01-run-20261201/lwher200-arch/tiny-checkers/reward.svg)
 
-A checkers engine in a single 4,080-byte `main.py` (Python 3.13,
+A checkers engine in a single 4,079-byte `main.py` (Python 3.13,
 standard library only) for the make.fun tiny-checkers bounty. It plays
 8x8 English draughts through the env's HTTP API.
 

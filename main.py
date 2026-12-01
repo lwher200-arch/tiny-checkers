@@ -1,25 +1,22 @@
 import json,os,random,urllib.request as U
 E=os.environ["MAKEFUN_ENV_URL"]
-S=[];J=[]
-for q in range(32):
- r=q>>2;f=(q&3)*2+(r&1);s=[];j=[]
- for dr,df in((1,-1),(1,1),(-1,-1),(-1,1)):
-  a,b=r+dr,f+df;s.append(a*4+b//2 if(a|b)&~7==0 else-1)
-  a,b=a+dr,b+df;j.append(a*4+b//2 if(a|b)&~7==0 else-1)
- S.append(s);J.append(j)
+Q=lambda a,b:a*4+b//2 if(a|b)&~7==0 else-1
+D=((1,-1),(1,1),(-1,-1),(-1,1))
+S=[[Q(q//4+dr,(q&3)*2+(q//4&1)+df)for dr,df in D]for q in range(32)]
+J=[[Q(q//4+2*dr,(q&3)*2+(q//4&1)+2*df)for dr,df in D]for q in range(32)]
 DR=[(0,1,2,3),(2,3),0,(0,1),(0,1,2,3)]
 PM=[-1,8,4,8,0,0,0,-1,2,6,6,3,5,8,8,4,7,11,11,8,12,15,15,11,16,17,17,17,0,0,0,-1]
 VS=[[0]*32 for _ in range(5)]
 for q in range(32):
  r=q>>2;f=(q&3)*2+(r&1);k=3*(min(f,7-f)+min(r,7-r))-6
  VS[3][q]=100+PM[q];VS[4][q]=275+k;VS[1][q]=-100-PM[31-q];VS[0][q]=-275-k
-G=random.getrandbits;random.seed(1);Z=[[G(64)for _ in range(32)]for _ in range(5)];ZS=G(64)
+random.seed(1);Z=[random.getrandbits(64)for _ in range(161)];ZS=Z[160]
 B=[0]*32;side=1;quiet=sc=hv=0;undo=[];TT={}
 MV=[[]for _ in range(64)];CP=[[]for _ in range(64)]
-nodes=0;MATE=100000
-class TO(Exception):pass
+nodes=0
+TO=TimeoutError
 def cr(pc,t):return pc*pc==1 and(t>27 if pc>0 else t<4)
-def adj(s,p):return s+(p if s>99000 else-p if s<-99000 else 0)
+def adj(s,p):return s+p*(s>99000)-p*(s<-99000)
 def jumps(a,sq,pc,caps,mv,cp):
  an=0
  for d in DR[pc+2]:
@@ -44,13 +41,13 @@ def gen(ply):
 def make(m,c):
  global side,quiet,sc,hv
  f=m&31;t=m>>5&31;pc=B[f];ck=0
- undo.append([m,c,pc,quiet,sc,hv,0]);cc=c
+ u=[m,c,pc,quiet,sc,hv,0];undo.append(u);cc=c
  while cc:
   sq=(cc&-cc).bit_length()-1;cc&=cc-1;v=B[sq]
   ck|=(1<<sq)*(v*v==4)
-  sc-=VS[v+2][sq];hv^=Z[v+2][sq];B[sq]=0
- undo[-1][6]=ck;nq=pc*(1+(m>>10&1))
- sc+=VS[nq+2][t]-VS[pc+2][f];hv^=Z[nq+2][t]^Z[pc+2][f];B[f]=0;B[t]=nq
+  sc-=VS[v+2][sq];hv^=Z[(v+2)*32+sq];B[sq]=0
+ u[6]=ck;nq=pc*(1+(m>>10&1))
+ sc+=VS[nq+2][t]-VS[pc+2][f];hv^=Z[(nq+2)*32+t]^Z[(pc+2)*32+f];B[f]=0;B[t]=nq
  quiet=(quiet+1)*(not c);side=-side;hv^=ZS
 def unmake():
  global side,quiet,sc,hv
@@ -65,21 +62,25 @@ def order(ply,n,tm):
 def search(d,alpha,beta,ply):
  global nodes
  nodes+=1
- if nodes>10000:raise TO
+ if nodes>13000:raise TO
  if quiet>=40:return 0
- ent=TT.get(hv);tm=ent[3]if ent else 0
- if ent and ent[0]>=d:
-  s=adj(ent[1],-ply);ef=ent[2]
-  if ef==0:return s
-  if ef==1:alpha=max(alpha,s)
-  else:beta=min(beta,s)
-  if alpha>=beta:return s
+ ent=TT.get(hv);tm=0
+ if ent:
+  ed,es,ef,tm=ent
+  if ed>=d:
+   s=adj(es,-ply)
+   if ef==0:return s
+   if ef==1:alpha=max(alpha,s)
+   else:beta=min(beta,s)
+   if alpha>=beta:return s
  n=gen(ply)
- if n==0:return ply-MATE
+ if n==0:return ply-100000
  if d<1 and not CP[ply][0]:return sc*side
- order(ply,n,tm);mv=MV[ply];cp=CP[ply];a0=alpha;best=-MATE-1
+ order(ply,n,tm);mv=MV[ply];cp=CP[ply];a0=alpha;best=-100001
  for i in range(n):
-  m=mv[i];c=cp[i];make(m,c);s=-search(d-1,-beta,-alpha,ply+1);unmake()
+  m=mv[i];c=cp[i];make(m,c);s=-search(d-1,-beta if i==0 else-alpha-1,-alpha,ply+1)
+  if i and alpha<s<beta:s=-search(d-1,-beta,-alpha,ply+1)
+  unmake()
   if s>best:best,bm=s,m
   alpha=max(alpha,s)
   if alpha>=beta:break
@@ -91,7 +92,7 @@ def root():
  if n==1:return MV[0][0],CP[0][0]
  for depth in range(1,64):
   nodes=0
-  try:search(depth,-MATE-1,MATE+1,0)
+  try:search(depth,-100001,100001,0)
   except TO:break
   bm=TT[hv][3]
  return bm,CP[0][MV[0].index(bm)]
@@ -100,7 +101,7 @@ def setup(pos):
  p=pos.split();side=(p[1]=='b')*2-1;quiet=sc=hv=0
  for q,ch in enumerate(p[0]):
   v=(0,1,2,-1,-2)['.bBwW'.index(ch)];B[q]=v
-  if v:sc+=VS[v+2][q];hv^=Z[v+2][q]
+  if v:sc+=VS[v+2][q];hv^=Z[(v+2)*32+q]
  hv^=ZS*(side<0)
 def keyof(txt):
  ss=[(ord(b)-49)*4+((ord(a)-97)>>1)for a,b in zip(txt[::2],txt[1::2])];caps=0
